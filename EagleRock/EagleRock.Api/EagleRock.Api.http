@@ -1,0 +1,66 @@
+@EagleRock_Api_HostAddress = http://localhost:5167
+
+### Health check
+GET {{EagleRock_Api_HostAddress}}/health
+Accept: application/json
+
+###
+
+# Ingest valid telemetry for bot-1
+# After POST /api/v1/telemetry, a message may also be published to RabbitMQ when enabled.
+POST {{EagleRock_Api_HostAddress}}/api/v1/telemetry
+Content-Type: application/json
+Accept: application/json
+
+{
+  "eagleBotId": "bot-1",
+  "latitude": -27.4698,
+  "longitude": 153.0251,
+  "timestampUtc": "2026-04-07T03:00:00Z",
+  "roadName": "Pacific Motorway",
+  "direction": "Northbound",
+  "trafficFlowRate": 125.5,
+  "averageVehicleSpeed": 78.3
+}
+
+###
+
+# Ingest valid telemetry for bot-2
+POST {{EagleRock_Api_HostAddress}}/api/v1/telemetry
+Content-Type: application/json
+Accept: application/json
+
+{
+  "eagleBotId": "bot-2",
+  "latitude": -27.4705,
+  "longitude": 153.0302,
+  "timestampUtc": "2026-04-07T03:01:00Z",
+  "roadName": "Gateway Motorway",
+  "direction": "Southbound",
+  "trafficFlowRate": 98.0,
+  "averageVehicleSpeed": 64.1
+}
+
+###
+
+# Get all active EagleBots from cache
+GET {{EagleRock_Api_HostAddress}}/api/v1/eaglebots/active
+Accept: application/json
+
+###
+
+# Invalid request example - should return 400
+POST {{EagleRock_Api_HostAddress}}/api/v1/telemetry
+Content-Type: application/json
+Accept: application/json
+
+{
+  "eagleBotId": "",
+  "latitude": -200,
+  "longitude": 153.0251,
+  "timestampUtc": "2026-04-07T03:00:00Z",
+  "roadName": "",
+  "direction": "BadDirection",
+  "trafficFlowRate": -10,
+  "averageVehicleSpeed": -5
+}

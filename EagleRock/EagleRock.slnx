@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="EagleRock.Api.Tests/EagleRock.Api.Tests.csproj" />
+  <Project Path="EagleRock.Api/EagleRock.Api.csproj" />
+  <Project Path="EagleRock.Application.Tests/EagleRock.Application.Tests.csproj" />
+  <Project Path="EagleRock.Application/EagleRock.Application.csproj" />
+  <Project Path="EagleRock.Domain.Tests/EagleRock.Domain.Tests.csproj" />
+  <Project Path="EagleRock.Domain/EagleRock.Domain.csproj" />
+  <Project Path="EagleRock.Infrastructure/EagleRock.Infrastructure.csproj" />
+</Solution>
