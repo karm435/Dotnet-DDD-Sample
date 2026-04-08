@@ -1,4 +1,4 @@
-@EagleRock_Api_HostAddress = http://localhost:5167
+@EagleRock_Api_HostAddress = http://localhost:8080
 
 ### Health check
 GET {{EagleRock_Api_HostAddress}}/health
@@ -16,7 +16,7 @@ Accept: application/json
   "eagleBotId": "bot-1",
   "latitude": -27.4698,
   "longitude": 153.0251,
-  "timestampUtc": "2026-04-07T03:00:00Z",
+  "timestampUtc": "{{$datetime iso8601}}",
   "roadName": "Pacific Motorway",
   "direction": "Northbound",
   "trafficFlowRate": 125.5,
@@ -34,7 +34,7 @@ Accept: application/json
   "eagleBotId": "bot-2",
   "latitude": -27.4705,
   "longitude": 153.0302,
-  "timestampUtc": "2026-04-07T03:01:00Z",
+  "timestampUtc": "{{$datetime iso8601}}",
   "roadName": "Gateway Motorway",
   "direction": "Southbound",
   "trafficFlowRate": 98.0,

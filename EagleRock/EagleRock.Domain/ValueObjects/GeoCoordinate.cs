@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace EagleRock.Domain.ValueObjects;
 
@@ -7,6 +8,7 @@ public readonly record struct GeoCoordinate
     public decimal Latitude { get; }
     public decimal Longitude { get; }
 
+    [JsonConstructor]
     public GeoCoordinate(decimal latitude, decimal longitude)
     {
         if (latitude < -90 || latitude > 90)
