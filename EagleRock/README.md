@@ -111,47 +111,6 @@ Each EagleBot generates and owns its own unique eagleBotId (e.g., device ID/seri
 
 ---
 
-## Concurrency Design
-
-### Redis — atomic upsert via Lua script
-
-Storing a new telemetry reading requires two Redis operations: writing the JSON payload and registering the bot ID in the tracking set. Without atomicity, two race conditions arise under concurrent load:
-
-1. A concurrent `GET /eaglebots/active` request between the two writes misses the new bot.
-2. A crash between the two writes leaves an orphaned key that is never tracked.
-
-**Fix:** Both operations are sent as a single Lua script via `ScriptEvaluateAsync`. Redis executes Lua scripts atomically — no other command runs between `SET` and `SADD`.
-
-```lua
-redis.call('SET', @botKey, @payload, 'EX', @ttl)
-redis.call('SADD', @idsKey, @botId)
-return 1
-```
-
-A **10-minute TTL** is also set on each bot key — slightly longer than the 5-minute active window — so stale data is automatically evicted from Redis without manual cleanup.
-
-### RabbitMQ — singleton connection, channel-per-publish
-
-
-### In-process thread safety
-
-- `IConnectionMultiplexer` (StackExchange.Redis) is designed to be a singleton and is fully thread-safe.
-- `InMemoryTelemetryCache` (test double) uses `ConcurrentDictionary` so concurrent integration tests do not race on the internal dictionary resize.
-
----
-
-## Scalability Notes
-
-| Concern | Approach |
-|---------|----------|
-| High ingest throughput | Stateless `POST` handler — scales horizontally behind a load balancer |
-| Redis contention | Atomic Lua script reduces round-trips from 2 to 1 per ingest |
-| RabbitMQ throughput | Singleton connection + channel-per-publish; RabbitMQ handles fanout to consumers |
-| Memory growth | 10-min TTL on Redis keys prevents unbounded accumulation from inactive bots |
-| Read scalability | `GET /eaglebots/active` reads from Redis with a single `SMEMBERS` + batch `MGET` |
-| Clock skew | `ISystemClock` abstraction keeps time injectable — safe for distributed deployments |
-
----
 
 ## Running Locally
 
@@ -160,48 +119,12 @@ A **10-minute TTL** is also set on each bot key — slightly longer than the 5-m
 - .NET 10 SDK
 - Docker (for Redis and RabbitMQ)
 
-### Start dependencies
-
-```bash
-docker run -d -p 6379:6379 redis:alpine
-docker run -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
-
 ### Run the API
 
-```bash
-cd EagleRock.Api
-dotnet run
-```
+- use the docker componse up -d to start the docker containers. Use the http file in the api folder to make the requests and test the api.
 
-The API is available at `http://localhost:5000`. Swagger UI is served at `/swagger` in Development mode.
+Note: Swagger is added but I think using http file should be enough to test the app functionality.
 
-### Enable RabbitMQ
-
-Set in `appsettings.Development.json` (or environment variable):
-
-```json
-{
-  "RabbitMq": {
-    "Enabled": true,
-    "HostName": "localhost",
-    "Port": 5672,
-    "UserName": "guest",
-    "Password": "guest",
-    "VirtualHost": "/"
-  }
-}
-```
-
----
-
-## Running Tests
-
-```bash
-dotnet test EagleRock.slnx
-```
-
-Integration tests in `EagleRock.Api.Tests` use `WebApplicationFactory` with in-memory fakes — no Redis or RabbitMQ required.
 
 ### Test coverage summary
 
