@@ -21,9 +21,6 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     }
 }
 
-// ConcurrentDictionary replaces Dictionary to make concurrent integration tests safe.
-// Dictionary is not thread-safe: simultaneous POSTs from concurrent test requests would
-// race on the internal resize/write operations, causing exceptions or silent data corruption.
 internal sealed class InMemoryTelemetryCache : IEagleBotTelemetryCache
 {
     private readonly ConcurrentDictionary<string, EagleBotTelemetry> _store = new();

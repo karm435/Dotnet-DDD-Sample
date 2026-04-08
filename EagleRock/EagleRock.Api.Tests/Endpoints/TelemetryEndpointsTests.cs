@@ -8,10 +8,6 @@ namespace EagleRock.Api.Tests.Endpoints
     {
         private readonly HttpClient _client = factory.CreateClient();
 
-        // ---------------------------------------------------------------------------
-        // POST /api/v1/telemetry
-        // ---------------------------------------------------------------------------
-
         [Fact]
         public async Task PostTelemetry_Should_ReturnAccepted()
         {
@@ -50,10 +46,6 @@ namespace EagleRock.Api.Tests.Endpoints
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        // ---------------------------------------------------------------------------
-        // Concurrency — proves InMemoryTelemetryCache is thread-safe under parallel load
-        // ---------------------------------------------------------------------------
-
         [Fact]
         public async Task PostTelemetry_Concurrent_Requests_Should_All_Return_Accepted()
         {
@@ -66,10 +58,6 @@ namespace EagleRock.Api.Tests.Endpoints
 
             responses.Should().AllSatisfy(r => r.StatusCode.Should().Be(HttpStatusCode.Accepted));
         }
-
-        // ---------------------------------------------------------------------------
-        // GET /api/v1/eaglebots/active
-        // ---------------------------------------------------------------------------
 
         [Fact]
         public async Task GetActiveEagleBots_Should_ReturnPreviouslyIngestedBot()
@@ -122,10 +110,6 @@ namespace EagleRock.Api.Tests.Endpoints
             var body = await response.Content.ReadAsStringAsync();
             body.Should().NotContain("bot-stale");
         }
-
-        // ---------------------------------------------------------------------------
-        // Helpers
-        // ---------------------------------------------------------------------------
 
         private static object ValidRequest(string botId) => new
         {
