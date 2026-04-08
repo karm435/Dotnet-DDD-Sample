@@ -4,18 +4,12 @@ using EagleRock.Domain.Rules;
 
 namespace EagleRock.Application.Queries
 {
-    public sealed class GetActiveEagleBotsHandler
+    public sealed class GetActiveEagleBotsHandler(
+        IEagleBotTelemetryCache cache,
+        ISystemClock clock)
     {
-        private readonly IEagleBotTelemetryCache _cache;
-        private readonly ISystemClock _clock;
-
-        public GetActiveEagleBotsHandler(
-            IEagleBotTelemetryCache cache,
-            ISystemClock clock)
-        {
-            _cache = cache;
-            _clock = clock;
-        }
+        private readonly IEagleBotTelemetryCache _cache = cache;
+        private readonly ISystemClock _clock = clock;
 
         public async Task<IReadOnlyCollection<EagleBotStatusDto>> HandleAsync(CancellationToken ct)
         {

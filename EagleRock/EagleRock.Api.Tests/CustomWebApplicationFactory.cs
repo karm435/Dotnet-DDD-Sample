@@ -1,4 +1,5 @@
-﻿using EagleRock.Application.Abstractions;
+﻿using System.Collections.Concurrent;
+using EagleRock.Application.Abstractions;
 using EagleRock.Domain.Entities;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -20,9 +21,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     }
 }
 
+// ConcurrentDictionary replaces Dictionary to make concurrent integration tests safe.
+// Dictionary is not thread-safe: simultaneous POSTs from concurrent test requests would
+// race on the internal resize/write operations, causing exceptions or silent data corruption.
 internal sealed class InMemoryTelemetryCache : IEagleBotTelemetryCache
 {
-    private readonly Dictionary<string, EagleBotTelemetry> _store = new();
+    private readonly ConcurrentDictionary<string, EagleBotTelemetry> _store = new();
 
     public Task UpsertAsync(EagleBotTelemetry telemetry, CancellationToken cancellationToken)
     {

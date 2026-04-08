@@ -28,9 +28,20 @@ public static class InfrastructureServiceCollectionExtensions
 
         if (rabbitEnabled)
         {
-            services.AddSingleton<IConnectionFactory>(_ => new ConnectionFactory
+            // Register a single long-lived IConnection (one TCP connection for the entire app lifetime).
+            // This is the RabbitMQ-recommended pattern for high-throughput producers: share one
+            // connection, open a new cheap channel per operation, then close the channel.
+            services.AddSingleton<IConnection>(_ =>
             {
-                HostName = configuration["RabbitMq:HostName"] ?? "localhost"
+                var factory = new ConnectionFactory
+                {
+                    HostName = configuration["RabbitMq:HostName"] ?? "localhost",
+                    Port = configuration.GetValue<int>("RabbitMq:Port", 5672),
+                    UserName = configuration["RabbitMq:UserName"] ?? "guest",
+                    Password = configuration["RabbitMq:Password"] ?? "guest",
+                    VirtualHost = configuration["RabbitMq:VirtualHost"] ?? "/"
+                };
+                return factory.CreateConnectionAsync().GetAwaiter().GetResult();
             });
 
             services.AddSingleton<ITelemetryEventPublisher, RabbitMqTelemetryEventPublisher>();

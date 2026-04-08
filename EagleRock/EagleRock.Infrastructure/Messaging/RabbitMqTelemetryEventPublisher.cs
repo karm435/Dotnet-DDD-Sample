@@ -6,16 +6,21 @@ using RabbitMQ.Client;
 
 namespace EagleRock.Infrastructure.Messaging;
 
-public sealed class RabbitMqTelemetryEventPublisher(IConnectionFactory connectionFactory) : ITelemetryEventPublisher
+// Injects a singleton IConnection — one long-lived TCP connection shared across all publishes.
+// Creating a new connection per message (previous approach) causes TCP socket exhaustion and
+// high latency under the load of thousands of concurrent devices.
+// Channels are cheap (~KB RAM each) so we create one per publish and dispose immediately.
+public sealed class RabbitMqTelemetryEventPublisher(IConnection connection) : ITelemetryEventPublisher
 {
-    private readonly IConnectionFactory _connectionFactory = connectionFactory;
+    private readonly IConnection _connection = connection;
     private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task PublishAsync(EagleBotTelemetry telemetry, CancellationToken cancellationToken)
     {
-        using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
-        using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+        using var channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
 
+        // ExchangeDeclare is idempotent — safe to call on every publish; RabbitMQ ignores
+        // redundant declarations when the parameters are identical.
         await channel.ExchangeDeclareAsync(
             exchange: "eaglerock.telemetry",
             type: ExchangeType.Topic,

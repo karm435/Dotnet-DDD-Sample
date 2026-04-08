@@ -3,10 +3,10 @@ using System;
 namespace EagleRock.Application.Dtos;
 
 public sealed record EagleBotStatusDto(
-    string EagleBotId, //TODO: Should we return this id?
+    string EagleBotId, 
     decimal Latitude,
     decimal Longitude,
-    string Status, // why string and not enum?
+    string Status, 
     DateTimeOffset TimestampUtc,
     string RoadName,
     string Direction,

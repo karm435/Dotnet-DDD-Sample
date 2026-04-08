@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using EagleRock.Domain.Enums;
 using EagleRock.Domain.ValueObjects;
 
@@ -14,6 +15,10 @@ public sealed class EagleBotTelemetry
     public decimal TrafficFlowRate { get; }
     public decimal AverageVehicleSpeed { get; }
 
+    // [JsonConstructor] makes the deserialization contract explicit. Without it, STJ silently
+    // infers which constructor to use — if the signature ever changes, deserialization fails
+    // at runtime with no compile-time warning.
+    [JsonConstructor]
     public EagleBotTelemetry(
         string eagleBotId,
         GeoCoordinate location,
